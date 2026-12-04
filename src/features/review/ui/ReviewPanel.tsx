@@ -1,7 +1,8 @@
-import type { Cue } from "../../../shared/document";
+import type { Cue, LensSnapshot } from "../../../shared/document";
 import { timecode } from "../../../shared/time";
 import { nearestCue } from "../model/review";
 import { downloadProgram } from "../lib/downloadProgram";
+import { LensReviewReadout } from "../../lens/ui/LensReviewReadout";
 export function ReviewPanel({
   cues,
   duration,
@@ -9,6 +10,7 @@ export function ReviewPanel({
   review,
   seek,
   live,
+  lens,
 }: {
   cues: Cue[];
   duration: number;
@@ -16,12 +18,14 @@ export function ReviewPanel({
   review: boolean;
   seek: (value: number) => void;
   live: () => void;
+  lens?: LensSnapshot;
 }) {
   return (
     <section className="review-panel">
       <h2>
         节目回看 <span>{review ? "历史节目" : "跟随直播"}</span>
       </h2>
+      <LensReviewReadout lens={lens} />
       <input
         aria-label="节目回看时刻"
         type="range"

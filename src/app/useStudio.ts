@@ -4,10 +4,12 @@ import { showDuration } from "../shared/time";
 import { initialGraphic } from "../features/graphics";
 import { initialMixer } from "../features/audio";
 import { commitCue, cutLabel, stateAt } from "../features/switcher";
+import { lensSnapshot } from "../features/lens/lib/lensProgram";
 const first: OnAir = {
   camera: "wide",
   graphic: { ...initialGraphic, enabled: false },
   mixer: initialMixer,
+  lens: lensSnapshot("wide", 0),
 };
 export function useStudio() {
   const [time, setTime] = useState(0);
@@ -51,12 +53,21 @@ export function useStudio() {
     toggle: () => setRunning((value) => !value),
     take: () => {
       commit(
-        { ...program, camera: preview, graphic: { ...graphic } },
+        {
+          ...program,
+          camera: preview,
+          graphic: { ...graphic },
+          lens: lensSnapshot(preview, time),
+        },
         cutLabel(program.camera, preview),
       );
       setPreview(program.camera);
     },
-    setMixer: (mixer: Mixer, label: string) => commit({ ...program, mixer }, label + "音量调整"),
+    setMixer: (mixer: Mixer, label: string) =>
+      commit(
+        { ...program, mixer, lens: lensSnapshot(program.camera, time) },
+        label + "音量调整",
+      ),
     toggleGraphic: () =>
       commit(
         {
@@ -64,6 +75,7 @@ export function useStudio() {
           graphic: program.graphic.enabled
             ? { ...program.graphic, enabled: false }
             : { ...graphic, enabled: true },
+          lens: lensSnapshot(program.camera, time),
         },
         program.graphic.enabled ? "撤下字幕" : "送出字幕",
       ),

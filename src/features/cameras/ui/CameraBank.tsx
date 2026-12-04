@@ -6,16 +6,18 @@ export function CameraBank({
   preview,
   program,
   select,
+  correctionMap,
 }: {
   time: number;
   preview: CameraId;
   program: CameraId;
   select: (id: CameraId) => void;
+  correctionMap: Record<CameraId, boolean>;
 }) {
   return (
     <section className="camera-bank">
       <h2>
-        摄像机画面 <span>4 路同步演出</span>
+        摄像机画面 <span>4 路同步演出 · 各用对应镜头档案</span>
       </h2>
       <div className="camera-grid">
         {cameras.map((camera, index) => (
@@ -32,7 +34,13 @@ export function CameraBank({
                 {program === camera.id ? "PGM" : preview === camera.id ? "PVW" : camera.lens}
               </span>
             </div>
-            <CameraCanvas camera={camera} time={time} label={camera.name} />
+            <CameraCanvas
+              camera={camera}
+              time={time}
+              label={camera.name}
+              correction={correctionMap[camera.id]}
+              quality="thumb"
+            />
             <strong>{camera.name}</strong>
           </button>
         ))}
